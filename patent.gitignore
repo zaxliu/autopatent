@@ -1,0 +1,12 @@
+# Iteration state — preserved across git resets
+results.tsv
+eval.log
+
+# Generated artifacts
+*.docx
+
+# Mermaid render cache
+mermaid-images/
+
+# OS
+.DS_Store
