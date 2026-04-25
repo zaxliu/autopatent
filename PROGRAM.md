@@ -12,7 +12,7 @@ To set up a new run, work with the user to:
 4. **Read the in-scope files**: The repo is small. Read these files for full context:
    - `README.md` — repository context.
    - `prepare.py` — fixed evaluation, structure validator, mermaid checker, DOCX converter. Do not modify.
-   - `template.md` — the required section structure for every disclosure document.
+   - `TEMPLATE.md` — the required section structure for every disclosure document.
 5. **Initialize results.tsv**: Create `results.tsv` with just the header row. The first iteration will be recorded after it runs.
 6. **Confirm and go**: Confirm setup looks good.
 
@@ -33,7 +33,7 @@ For example, given `examples/lru_cache/idea.md`, you produce `examples/lru_cache
 
 **What you CANNOT do:**
 - Modify `prepare.py`. It is read-only and contains the ground-truth evaluation.
-- Modify `template.md`. It defines the required structure.
+- Modify `TEMPLATE.md`. It defines the required structure.
 - Modify the seed `idea.md`.
 - Install new packages or add dependencies. Use only what's in `pyproject.toml`.
 
@@ -41,7 +41,7 @@ For example, given `examples/lru_cache/idea.md`, you produce `examples/lru_cache
 
 These rules apply to every disclosure document you produce:
 
-1. **Strictly follow `template.md`** — every required section must be present in the right order, with the right heading depth.
+1. **Strictly follow `TEMPLATE.md`** — every required section must be present in the right order, with the right heading depth.
 2. **Clarify before writing** — if the seed idea is ambiguous about scope, target platform, or core mechanism, ask the user before drafting. Do not invent facts.
 3. **Two-level bullets in §3.2.x** — under each technical-solution sub-section (3.2.1, 3.2.2, ...), provide two levels of bullet points. The deepest level uses prose to expand technical detail, gives multiple concrete examples, and ends each example list with "等" to preserve scope.
 4. **Abstract dependent claims** — §4.2 dependent claims must stay abstract. Do not bake in specific numerical values, brand names, or implementation choices that would narrow the protection scope.
@@ -126,7 +126,7 @@ LOOP UNTIL `quality_score >= 0.90`:
 
 The idea: you are an autonomous patent-drafting agent. Try things, keep what works, discard what doesn't, advance the branch.
 
-**NEVER STOP** before reaching the threshold. Do not pause to ask "should I keep going?". The user expects you to iterate until quality_score >= 0.90 or until you exhaust ideas after many attempts. If you feel stuck, re-read `template.md`, re-read the issues list more carefully, try restructuring rather than tweaking.
+**NEVER STOP** before reaching the threshold. Do not pause to ask "should I keep going?". The user expects you to iterate until quality_score >= 0.90 or until you exhaust ideas after many attempts. If you feel stuck, re-read `TEMPLATE.md`, re-read the issues list more carefully, try restructuring rather than tweaking.
 
 **Crash handling**: If a run crashes (e.g., malformed mermaid that breaks the parser), use your judgment. If it's a typo, fix and retry. If the structural change is fundamentally broken, log `crash` and revert.
 

@@ -16,18 +16,18 @@ Given a 3-5 line seed idea (`idea.md`), an LLM agent autonomously:
 ```bash
 uv sync
 # Open Claude Code (or any agent harness) at the repo root and tell it:
-# "Read program.md and start a run on examples/lru_cache/idea.md"
+# "Read PROGRAM.md and start a run on examples/lru_cache/idea.md"
 ```
 
-The agent reads `program.md`, which is the single source of truth for the protocol, writing rules, evaluation format, and iteration loop.
+The agent reads `PROGRAM.md`, which is the single source of truth for the protocol, writing rules, evaluation format, and iteration loop.
 
 ## Files
 
 | File | Role |
 |---|---|
-| `program.md` | Agent protocol — writing rules, evaluation harness, iteration loop |
+| `PROGRAM.md` | Agent protocol — writing rules, evaluation harness, iteration loop |
 | `prepare.py` | Fixed evaluation + DOCX conversion (do not modify) |
-| `template.md` | Required section structure (do not modify) |
+| `TEMPLATE.md` | Required section structure (do not modify) |
 | `pyproject.toml` | Minimal dependencies |
 | `examples/lru_cache/idea.md` | A public-domain example seed |
 

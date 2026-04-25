@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent
-TEMPLATE_PATH = REPO_ROOT / "template.md"
+TEMPLATE_PATH = REPO_ROOT / "TEMPLATE.md"
 
 # ---------------------------------------------------------------------------
 # Template loading
