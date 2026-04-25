@@ -71,9 +71,13 @@ The evaluation harness in `prepare.py` checks that every required section headin
 
 #### 实施例1：<场景名>
 
+<ASCII 或 mermaid 图例展示核心数据结构、流程或状态变化>
+
 <编号步骤>
 
 #### 实施例2：<场景名>
+
+<ASCII 或 mermaid 图例展示核心数据结构、流程或状态变化>
 
 <编号步骤>
 

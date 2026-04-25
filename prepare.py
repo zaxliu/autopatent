@@ -43,6 +43,9 @@ def load_template() -> list[tuple[int, str]]:
             continue
         level = len(m.group(1))
         title = m.group(2).strip()
+        # Skip the template meta-title (the file's own H1, not a required section)
+        if level == 1 and title.startswith("交底书章节结构"):
+            continue
         # Skip placeholder/example headings (those containing < > or example markers)
         if "<" in title or "示例" in title or title.startswith("实施例"):
             continue

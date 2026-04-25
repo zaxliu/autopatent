@@ -12,16 +12,26 @@ Environment variable `AUTOPATENT_ROOT` must point to the autopatent checkout (e.
 
 To set up a new run, work with the user to:
 
+0. **Check `AUTOPATENT_ROOT`**: Verify the env var is set (`echo $AUTOPATENT_ROOT`). If not, ask the user to `export AUTOPATENT_ROOT=<path-to-autopatent-repo>` before continuing. All subsequent commands depend on it.
 1. **Confirm the idea file**: Ask the user for a directory containing an `idea.md` file (the seed idea: 3-5 lines — name, background pain point, core protection point, optional references).
 2. **Derive the tag**: Use the directory name as the tag (e.g. directory `lru_cache/` → tag `lru_cache`).
-3. **Initialize the work repo**: If the directory is not already a git repo, run `git init` inside it.
-4. **Set up .gitignore**: Copy `$AUTOPATENT_ROOT/patent.gitignore` to `.gitignore` in the work repo (if not already present).
-5. **Read the autopatent files**: Read these files from `$AUTOPATENT_ROOT` for full context:
+3. **Detect resume vs. fresh start**: Check whether the work repo already contains `<tag>_交底书.md` and at least one commit touching it. If so, this is a **resume**: read `results.tsv` (if present) to find the last `keep` commit, evaluate the current disclosure to learn its score, and continue from there — do NOT regenerate the draft from scratch. Otherwise it is a **fresh start**.
+4. **Initialize the work repo**: If the directory is not already a git repo, run `git init` inside it.
+5. **Set up .gitignore**: Copy `$AUTOPATENT_ROOT/patent.gitignore` to `.gitignore` in the work repo (if not already present).
+6. **Read the autopatent files**: Read these files from `$AUTOPATENT_ROOT` for full context:
    - `README.md` — repository context.
    - `prepare.py` — fixed evaluation, structure validator, mermaid checker, DOCX converter. Do not modify.
    - `TEMPLATE.md` — the required section structure for every disclosure document.
-6. **Initialize results.tsv**: Create `results.tsv` with just the header row. The first iteration will be recorded after it runs.
-7. **Confirm and go**: Confirm setup looks good.
+7. **Brainstorm with the user**: Based on `idea.md` and the autopatent context, conduct a brainstorming discussion with the user before writing anything. Cover these topics:
+   - Core innovation and intended protection scope — what exactly is novel?
+   - **Refining the invention title**: the title in `idea.md` is a working title. Propose a more precise/professional title if warranted, and update `idea.md` if the user agrees. Title refinement is allowed ONLY in this brainstorming phase.
+   - Technical variants and alternative embodiments worth including.
+   - Claim hierarchy design — which aspects become independent vs. dependent claims.
+   - **Prior art research** (required step, not optional): use `WebSearch` / `WebFetch` to investigate related papers, patents, and open-source implementations. Dig into mechanism details (read source code if needed) so you can articulate concrete differentiation, not just name-drop. Record findings in `brainstorm.md` under a "现有技术对比" section, with one paragraph per related work covering: mechanism, differentiation from this invention, and citation.
+   - Any ambiguities in the seed idea that need clarification.
+   After the discussion converges, save the agreed-upon key points to `brainstorm.md` in the work repo for reference during iteration. `brainstorm.md` is gitignored and read-only after creation — do not modify it during the iteration loop.
+8. **Initialize results.tsv**: Create `results.tsv` with just the header row (skip if already present from a resumed run).
+9. **Confirm and go**: Confirm setup looks good.
 
 Once you get confirmation, kick off the iteration loop.
 
@@ -41,7 +51,7 @@ For example, in a work repo at `~/patents/lru_cache/`, you produce `lru_cache_�
 **What you CANNOT do:**
 - Modify `prepare.py`. It is read-only and contains the ground-truth evaluation.
 - Modify `TEMPLATE.md`. It defines the required structure.
-- Modify the seed `idea.md`.
+- Modify the seed `idea.md` during the iteration loop. (Title refinement is allowed during the brainstorming phase only — see Setup §7.)
 
 ## Writing rules
 
@@ -53,6 +63,7 @@ These rules apply to every disclosure document you produce:
 4. **Abstract dependent claims** — §4.2 dependent claims must stay abstract. Do not bake in specific numerical values, brand names, or implementation choices that would narrow the protection scope.
 5. **No emojis in mermaid** — mermaid code blocks must contain no emoji characters. Use plain ASCII / CJK only.
 6. **Professional register** — no colloquialisms, no metaphors, no marketing language. Patent prose only.
+7. **Illustrative diagrams in examples** — each implementation example in §3.3 should include at least one explanatory diagram. Prefer ASCII art (memory layouts, data-flow diagrams, state transitions, timing diagrams) inside a fenced code block (` ```text ` or plain ` ``` `). Mermaid diagrams are also acceptable. The goal is to make each example visually concrete, not just prose.
 
 ## Evaluation harness
 
@@ -140,6 +151,14 @@ The idea: you are an autonomous patent-drafting agent. Try things, keep what wor
 
 Once `quality_score >= 0.90`:
 
-1. Run: `uv run $AUTOPATENT_ROOT/prepare.py to_docx <tag>_交底书.md`
-2. The script prints the output `.docx` path.
-3. Report the path to the user. Stop. Do **not** attempt any submission step — that is out of scope for this framework.
+1. **Subagent code review** (qualitative gate beyond the numeric score): dispatch a `general-purpose` subagent with a self-contained prompt that includes the absolute paths to `<tag>_交底书.md` and `brainstorm.md`. Ask it to evaluate the disclosure from a patent-quality perspective the harness cannot check, including:
+   - Whether the independent claims actually cover the core innovation described in §3.2 and `brainstorm.md` (no scope gaps, no over-narrow language).
+   - Whether the prior art differentiation in §2.3 matches the comparison work recorded in `brainstorm.md`.
+   - Whether dependent claims, embodiments, and stated beneficial effects are consistent with each other.
+   - Technical depth and concreteness of §3.2.x and §3.3 — flagging vague or hand-wavy passages.
+   - Any internal contradictions, missing variants discussed in `brainstorm.md`, or claim/embodiment mismatches.
+   Tell the subagent to report findings in under 400 words, organized by severity.
+2. Show the review to the user. If there are substantive findings, return to the iteration loop to address them (these edits do not need to improve the numeric score). If the user accepts the disclosure as-is, proceed.
+3. Run: `uv run $AUTOPATENT_ROOT/prepare.py to_docx <tag>_交底书.md`
+4. The script prints the output `.docx` path.
+5. Report the path to the user. Stop. Do **not** attempt any submission step — that is out of scope for this framework.

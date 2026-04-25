@@ -1,6 +1,7 @@
 # Iteration state — preserved across git resets
 results.tsv
 eval.log
+brainstorm.md
 
 # Generated artifacts
 *.docx
