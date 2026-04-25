@@ -1,0 +1,9 @@
+[project]
+name = "autopatent"
+version = "0.1.0"
+description = "Autonomous patent disclosure drafting framework"
+requires-python = ">=3.10"
+dependencies = [
+    "pypandoc>=1.13",
+    "pandocfilters>=1.5",
+]

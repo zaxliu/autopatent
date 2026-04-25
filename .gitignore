@@ -1,0 +1,25 @@
+# Iteration state — preserved across git resets
+results.tsv
+eval.log
+run.log
+
+# Generated artifacts — agent regenerates these
+*_交底书.md
+*_交底书.docx
+
+# Mermaid render cache
+mermaid-images/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
