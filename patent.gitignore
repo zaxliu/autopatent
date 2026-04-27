@@ -3,6 +3,9 @@ results.tsv
 eval.log
 brainstorm.md
 
+# Prior art research (preserved across git resets)
+research/
+
 # Generated artifacts
 *.docx
 
