@@ -16,17 +16,30 @@ Given a 3-5 line seed idea (`idea.md`), an LLM agent autonomously:
 The autopatent repo is a **tool library** — it contains the evaluation harness, template, and agent protocol. Each patent lives in its own **independent git repository**.
 
 ```
-autopatent/                     # This repo (tool library)
-├── PROGRAM.md                  # Agent protocol
-├── prepare.py                  # Evaluation + DOCX conversion
-├── TEMPLATE.md                 # Required section structure
-└── examples/lru_cache/idea.md  # Example seed
+autopatent/                          # This repo (tool library)
+├── PROGRAM.md                       # Agent protocol
+├── prepare.py                       # Disclosure evaluation + DOCX conversion
+├── application.py                   # CNIPA application package generator
+├── TEMPLATE.md                      # Required disclosure section structure
+├── templates/application/           # Application document templates
+│   ├── 00_request.md                #   Request form metadata
+│   ├── 01_abstract.md               #   Abstract template
+│   ├── 03_claims.md                 #   Claims template
+│   └── 04_spec.md                   #   Specification template
+├── patent.gitignore                 # Template .gitignore for work repos
+└── examples/lru_cache/idea.md       # Example seed
 
-~/patents/lru_cache/            # A patent work repo (separate git repo)
-├── idea.md                     # Seed idea
-├── lru_cache_交底书.md          # Agent-generated disclosure
-├── results.tsv                 # Iteration log (gitignored)
-└── eval.log                    # Latest evaluation (gitignored)
+~/patents/lru_cache/                 # A patent work repo (separate git repo)
+├── idea.md                          # Seed idea
+├── lru_cache_交底书.md               # Agent-generated disclosure
+├── application/                     # Generated application package
+│   ├── 00_request.md
+│   ├── 01_abstract.md
+│   ├── 03_claims.md
+│   ├── 04_spec.md
+│   └── 05_figures/
+├── results.tsv                      # Iteration log (gitignored)
+└── eval.log                         # Latest evaluation (gitignored)
 ```
 
 ## Quick start
@@ -53,8 +66,10 @@ The agent reads `PROGRAM.md`, which is the single source of truth for the protoc
 | File | Role |
 |---|---|
 | `PROGRAM.md` | Agent protocol — writing rules, evaluation harness, iteration loop |
-| `prepare.py` | Fixed evaluation + DOCX conversion (do not modify) |
-| `TEMPLATE.md` | Required section structure (do not modify) |
+| `prepare.py` | Disclosure evaluation + DOCX conversion (do not modify) |
+| `application.py` | CNIPA application package generator — extraction, lint, evaluate, DOCX export |
+| `TEMPLATE.md` | Required disclosure section structure (do not modify) |
+| `templates/application/` | Application document templates (request, abstract, claims, spec) |
 | `patent.gitignore` | Template .gitignore for patent work repos |
 | `pyproject.toml` | Minimal dependencies |
 | `examples/lru_cache/idea.md` | A public-domain example seed |
@@ -67,6 +82,18 @@ uv run $AUTOPATENT_ROOT/prepare.py evaluate path/to/disclosure_交底书.md
 
 # Convert to .docx (requires pandoc + optionally mmdc for mermaid rendering)
 uv run $AUTOPATENT_ROOT/prepare.py to_docx path/to/disclosure_交底书.md
+
+# Generate CNIPA application package from a disclosure
+uv run $AUTOPATENT_ROOT/application.py to_application path/to/disclosure_交底书.md -o application/
+
+# Lint application package
+uv run $AUTOPATENT_ROOT/application.py lint application/
+
+# Evaluate application package
+uv run $AUTOPATENT_ROOT/application.py evaluate application/
+
+# Export application package to DOCX
+uv run $AUTOPATENT_ROOT/application.py to_docx application/
 ```
 
 ## Design notes
